@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LangGraph Research Agent</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>LangGraph Research Agent</h1>
+          <p class="subtitle">
+            End-to-end stateful research workflow: Plan &rarr; Web Search &rarr; Evaluate &rarr; Synthesize
+          </p>
+        </div>
+        <div id="healthBadge" class="badge badge-muted">Checking backend...</div>
+      </header>
+
+      <section class="card controls-card">
+        <form id="researchForm" class="research-form">
+          <div class="input-row">
+            <input
+              id="topicInput"
+              type="text"
+              placeholder="Enter a research topic (e.g. How does LangGraph manage cyclic agent state?)"
+              required
+              autocomplete="off"
+            />
+            <button id="submitBtn" type="submit">Run Research</button>
+          </div>
+
+          <div class="options-row">
+            <label class="field">
+              <span>Provider</span>
+              <select id="providerSelect">
+                <option value="auto">Auto (Local LLM / Env Key / Demo)</option>
+                <option value="local">Local LLM (localhost:1235/v1)</option>
+                <option value="demo">Demo (Live Search, No LLM)</option>
+                <option value="openai">OpenAI (gpt-4o-mini)</option>
+                <option value="google">Google Gemini (2.5 Flash)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Local LLM Base URL</span>
+              <input
+                id="baseUrlInput"
+                type="text"
+                value="http://localhost:1235/v1"
+                placeholder="http://localhost:1235/v1"
+                autocomplete="off"
+              />
+            </label>
+
+            <label class="field api-key-field">
+              <span>Optional API Key (session only)</span>
+              <input
+                id="apiKeyInput"
+                type="password"
+                placeholder="Not needed for Local LLM or Demo"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+        </form>
+
+        <div class="examples">
+          <span class="examples-label">Try:</span>
+          <button type="button" class="chip" data-topic="How does LangGraph handle cyclic state and conditional edges?">
+            LangGraph cyclic state
+          </button>
+          <button type="button" class="chip" data-topic="Compare RAG vs GraphRAG for enterprise search">
+            RAG vs GraphRAG
+          </button>
+          <button type="button" class="chip" data-topic="Best practices for evaluating AI agents in production">
+            Evaluating AI agents
+          </button>
+        </div>
+      </section>
+
+      <section class="card pipeline-card">
+        <h2>LangGraph Execution</h2>
+        <div class="pipeline" id="pipeline">
+          <div class="node" data-node="plan_queries">
+            <span class="dot"></span>
+            <div>
+              <div class="node-title">1. plan_queries</div>
+              <div class="node-desc">Break topic into search queries</div>
+            </div>
+          </div>
+          <div class="arrow">&rarr;</div>
+          <div class="node" data-node="web_search">
+            <span class="dot"></span>
+            <div>
+              <div class="node-title">2. web_search</div>
+              <div class="node-desc">Fetch &amp; deduplicate sources</div>
+            </div>
+          </div>
+          <div class="arrow">&rarr;</div>
+          <div class="node" data-node="evaluate_research">
+            <span class="dot"></span>
+            <div>
+              <div class="node-title">3. evaluate_research</div>
+              <div class="node-desc">Conditional loop check</div>
+            </div>
+          </div>
+          <div class="arrow">&rarr;</div>
+          <div class="node" data-node="synthesize_report">
+            <span class="dot"></span>
+            <div>
+              <div class="node-title">4. synthesize_report</div>
+              <div class="node-desc">Write cited Markdown report</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="queriesBox" class="queries-box hidden">
+          <span class="queries-label">Planned Queries:</span>
+          <div id="queriesList" class="queries-list"></div>
+        </div>
+      </section>
+
+      <div id="errorBox" class="error-box hidden"></div>
+
+      <section id="resultsGrid" class="results-grid hidden">
+        <article class="card report-card">
+          <div class="card-header">
+            <h2>Research Report</h2>
+            <span id="providerUsedBadge" class="badge badge-muted"></span>
+          </div>
+          <div id="reportContent" class="markdown-body"></div>
+        </article>
+
+        <aside class="card sources-card">
+          <h2>Sources (<span id="sourceCount">0</span>)</h2>
+          <div id="sourcesList" class="sources-list"></div>
+        </aside>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
